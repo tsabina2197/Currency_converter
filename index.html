@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valyuta Konvertatori</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .converter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-weight: 500;
+            color: #555;
+            font-size: 1em;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            flex: 2;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1em;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .convert-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-top: 15px;
+            display: none;
+            box-shadow: 0 6px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .currency-rates {
+            margin-top: 25px;
+            padding: 18px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .currency-rates h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .rate-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            color: #555;
+        }
+
+        .rate-item:last-child {
+            border-bottom: none;
+        }
+
+        .swap-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 1.3em;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            align-self: center;
+        }
+
+        .swap-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .input-container {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            input[type="number"], select {
+                width: 100%;
+            }
+        }
+
+        .flag {
+            width: 20px;
+            height: 15px;
+            display: inline-block;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        .flag-uzs { background: linear-gradient(to bottom, #0099ff 33%, #ffffff 33%, #ffffff 66%, #00cc66 66%); }
+        .flag-usd { background: linear-gradient(to right, #ff0000 50%, #ffffff 50%); }
+        .flag-rub { background: linear-gradient(to bottom, #ffffff 33%, #0052cc 33%, #0052cc 66%, #ff0000 66%); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💱 Valyuta Konvertatori</h1>
+        
+        <div class="converter-form">
+            <div class="input-group">
+                <label for="fromAmount">Konvertatsiya qilinadigan summa:</label>
+                <div class="input-container">
+                    <input type="number" id="fromAmount" placeholder="Summani kiriting" min="0" step="0.01">
+                    <select id="fromCurrency">
+                        <option value="UZS"><span class="flag flag-uzs"></span>🇺🇿 So'm (UZS)</option>
+                        <option value="USD"><span class="flag flag-usd"></span>🇺🇸 Dollar (USD)</option>
+                        <option value="RUB"><span class="flag flag-rub"></span>🇷🇺 Rubl (RUB)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="swap-btn" onclick="swapCurrencies()" title="Valyutalarni almashtirish">⇅</button>
+
+            <div class="input-group">
+                <label for="toAmount">Konvertatsiya natijasi:</label>
+                <div class="input-container">
+                    <input type="number" id="toAmount" placeholder="Natija" readonly>
+                    <select id="toCurrency">
+                        <option value="USD"><span class="flag flag-usd"></span>🇺🇸 Dollar (USD)</option>
+                        <option value="UZS"><span class="flag flag-uzs"></span>🇺🇿 So'm (UZS)</option>
+                        <option value="RUB"><span class="flag flag-rub"></span>🇷🇺 Rubl (RUB)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="convert-btn" onclick="convertCurrency()">Konvertatsiya qilish</button>
+
+            <div id="result" class="result"></div>
+        </div>
+
+        <div class="currency-rates">
+            <h3>📈 Joriy valyuta kurslari</h3>
+            <div class="rate-item">
+                <span>1 USD</span>
+                <span id="usd-uzs-rate">12,450 UZS</span>
+            </div>
+            <div class="rate-item">
+                <span>1 RUB</span>
+                <span id="rub-uzs-rate">133 UZS</span>
+            </div>
+            <div class="rate-item">
+                <span>1 USD</span>
+                <span id="usd-rub-rate">93.5 RUB</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Valyuta kurslari (joriy taxminiy qiymatlar)
+        const exchangeRates = {
+            UZS: {
+                USD: 0.000080,  // 1 UZS = 0.000080 USD
+                RUB: 0.0075,    // 1 UZS = 0.0075 RUB
+                UZS: 1
+            },
+            USD: {
+                UZS: 12450,     // 1 USD = 12,450 UZS
+                RUB: 93.5,      // 1 USD = 93.5 RUB
+                USD: 1
+            },
+            RUB: {
+                UZS: 133,       // 1 RUB = 133 UZS
+                USD: 0.0107,    // 1 RUB = 0.0107 USD
+                RUB: 1
+            }
+        };
+
+        function convertCurrency() {
+            const fromAmount = parseFloat(document.getElementById('fromAmount').value);
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!fromAmount || fromAmount <= 0) {
+                resultDiv.textContent = 'Iltimos, to\'g\'ri summa kiriting!';
+                resultDiv.className = 'result show';
+                return;
+            }
+
+            if (fromCurrency === toCurrency) {
+                document.getElementById('toAmount').value = fromAmount.toFixed(2);
+                resultDiv.textContent = `${fromAmount.toLocaleString()} ${fromCurrency} = ${fromAmount.toLocaleString()} ${toCurrency}`;
+                resultDiv.className = 'result show';
+                return;
+            }
+
+            const rate = exchangeRates[fromCurrency][toCurrency];
+            const convertedAmount = fromAmount * rate;
+
+            document.getElementById('toAmount').value = convertedAmount.toFixed(2);
+
+            resultDiv.innerHTML = `
+                ${fromAmount.toLocaleString()} ${fromCurrency} = 
+                <strong>${convertedAmount.toLocaleString()}</strong> ${toCurrency}
+            `;
+            resultDiv.className = 'result show';
+        }
+
+        function swapCurrencies() {
+            const fromCurrency = document.getElementById('fromCurrency');
+            const toCurrency = document.getElementById('toCurrency');
+            
+            const temp = fromCurrency.value;
+            fromCurrency.value = toCurrency.value;
+            toCurrency.value = temp;
+        }
+    </script>
+</body>
+</html>
